@@ -6,6 +6,7 @@
 ![Transport: MCP stdio](https://img.shields.io/badge/MCP-stdio-7c3aed)
 ![Clients: Claude Code and Codex](https://img.shields.io/badge/clients-Claude_Code_%2B_Codex-0d9488)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+[![subhashdasyam/bambustudio-mcp MCP server](https://glama.ai/mcp/servers/subhashdasyam/bambustudio-mcp/badges/score.svg)](https://glama.ai/mcp/servers/subhashdasyam/bambustudio-mcp)
 
 ![Demo: STL input, Claude Code tool calls, slice comparisons, and 3MF export](assets/images/bambustudio-mcp-demo-preview.gif)
 
