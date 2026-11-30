@@ -20,6 +20,8 @@ CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 PRODUCTION = "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"
 ET.register_namespace("", CORE)
 ET.register_namespace("p", PRODUCTION)
+RELATIONSHIPS = "http://schemas.openxmlformats.org/package/2006/relationships"
+ET.register_namespace("pkgrels", RELATIONSHIPS)
 SETTINGS = "Metadata/project_settings.config"
 MODEL_CONFIG = "Metadata/model_settings.config"
 HEIGHTS = "Metadata/layer_heights_profile.txt"
@@ -59,6 +61,15 @@ def matrix(text=None):
 
 def matrix_text(value):
     return " ".join(format(float(n), ".12g") for n in value[:3, :].T.flat)
+
+
+def _default_namespace(data, namespace):
+    """Serialize a relationships part with its namespace as the default one (ElementTree cannot do it
+    when another namespace owns the default prefix, and Studio 2.8.2 rejects prefixed tags)."""
+    if namespace != RELATIONSHIPS:
+        return data
+    return (data.replace(b"<pkgrels:", b"<").replace(b"</pkgrels:", b"</")
+            .replace(b"xmlns:pkgrels=", b"xmlns="))
 
 
 class Project:
@@ -421,7 +432,10 @@ class Project:
                             root.remove(relation)
                             removed = True
                     if removed:
-                        entries[name] = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+                        # Keep the package-relationships namespace as the default one: Studio 2.8.2 cannot
+                        # read the "ns0:" prefixes that ElementTree would otherwise invent here.
+                        entries[name] = _default_namespace(ET.tostring(root, encoding="utf-8", xml_declaration=True),
+                                                           root.tag[1:].partition("}")[0])
         path = Path(path)
         fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".3mf")
         os.close(fd)
