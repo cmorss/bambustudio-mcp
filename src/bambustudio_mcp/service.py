@@ -489,11 +489,21 @@ class Service:
 
     @staticmethod
     def _process_ticks(pid):
+        """A value that identifies one process incarnation, or None if it is gone or a zombie."""
         try:
             fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
             return None if fields[0] == "Z" else fields[19]
         except (OSError, IndexError):
+            pass
+        if Path("/proc/self/stat").exists():   # Linux, and the process is gone
             return None
+        try:  # macOS/BSD: no /proc. ps prints state, then the start time.
+            out = subprocess.run(["ps", "-o", "stat=", "-o", "lstart=", "-p", str(int(pid))],
+                                 capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+        state, _, started = out.partition(" ")
+        return None if not out or state.startswith("Z") else " ".join(started.split())
 
     def get_job(self, job_id):
         job = self.workspace / "jobs" / identifier(job_id)
