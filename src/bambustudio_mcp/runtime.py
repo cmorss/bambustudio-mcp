@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -18,18 +19,32 @@ class Runtime:
         root = profiles or os.environ.get("BAMBUSTUDIO_PROFILES", "")
         if not root and self.executable:
             for parent in [self.executable.parent, self.executable.parent.parent]:
-                if (parent / "resources/profiles").is_dir():
-                    root = str(parent / "resources/profiles")
+                # "Resources" is the macOS app bundle spelling; Linux AppImages use "resources".
+                for name in ("resources/profiles", "Resources/profiles"):
+                    if (parent / name).is_dir():
+                        root = str(parent / name)
+                        break
+                if root:
                     break
         self.profiles = Path(root).expanduser().resolve() if root else None
         self.catalog = Catalog()
+
+    @staticmethod
+    def allowed_versions():
+        """Extra Studio versions the operator accepts, e.g. BAMBUSTUDIO_ALLOWED_VERSIONS=02.08.02.61,02.09.02.62.
+
+        The catalog and warning rules were built from the pinned version, so a match here means
+        "the CLI contract works", not "the rules were verified against this build"; see rules_match.
+        """
+        return [v.strip() for v in os.environ.get("BAMBUSTUDIO_ALLOWED_VERSIONS", "").split(",") if v.strip()]
 
     def environment(self):
         report = {"executable": str(self.executable) if self.executable else None,
                   "supported_version": self.catalog.data["studio_version"], "compatible": False,
                   "profiles": str(self.profiles) if self.profiles else None,
                   "coverage": {k: v for k, v in self.catalog.data["coverage"].items()
-                               if k not in {"matrix", "runtime_roundtrip_verified"}}, "transport": "stdio", "platform": "linux"}
+                               if k not in {"matrix", "runtime_roundtrip_verified"}}, "transport": "stdio", "platform": sys.platform,
+                  "allowed_versions": self.allowed_versions()}
         if not self.executable or not self.executable.is_file():
             return dict(report, error="Set BAMBUSTUDIO_EXECUTABLE to Studio or the packaged AppRun launcher")
         try:
@@ -39,7 +54,9 @@ class Runtime:
                                         capture_output=True, text=True, timeout=20)
             match = re.search(r'BambuStudio-([\d.]+)', result.stdout + result.stderr)
             version = match[1] if match else None
-            report.update(version=version, compatible=version == report["supported_version"] and result.returncode == 0)
+            accepted = {report["supported_version"], *report["allowed_versions"]}
+            report.update(version=version, compatible=version in accepted and result.returncode == 0,
+                          rules_match=version == report["supported_version"])
             if not report["compatible"]:
                 report["error"] = (result.stderr or result.stdout)[-2000:]
             binary = self.executable.parent / "bin/bambu-studio" if self.executable.name == "AppRun" else self.executable
