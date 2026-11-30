@@ -10,6 +10,8 @@
 
 ![Demo: STL input, Claude Code tool calls, slice comparisons, and 3MF export](assets/images/bambustudio-mcp-demo-preview.gif)
 
+> **Fork note:** this is [cmorss/bambustudio-mcp](https://github.com/cmorss/bambustudio-mcp), a fork of [subhashdasyam/bambustudio-mcp](https://github.com/subhashdasyam/bambustudio-mcp) with patches for running against a **macOS** Bambu Studio (extra accepted Studio versions, `ps`-based job liveness, a `_rels/.rels` fix). See [MACOS.md](MACOS.md). Same licence (AGPL-3.0-or-later); upstream's notices are unchanged.
+
 Give Claude Code or Codex the tools to inspect a part, change its print configuration, and compare actual BambuStudio slices.
 
 **STL or 3MF in. Configured 3MF out.**
