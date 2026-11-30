@@ -53,6 +53,10 @@ def wait(service, job):
     return job
 
 
+# Studio 02.08.02.61 segfaults (layer_height_profile_from_ranges, null memcmp) on this test's layer-height profile
+# plus height-range input; see the macOS notes. Each crash opens a dialog, so set this on that build.
+@pytest.mark.skipif(bool(os.environ.get("BAMBUSTUDIO_SKIP_LAYER_RANGE_TESTS")),
+                    reason="known Studio 02.08.02.61 crash with layer-height ranges")
 def test_real_studio_roundtrip(tmp_path):
     service = Service(tmp_path / "live", Runtime())
     opened = service.open_project(os.environ["BAMBUSTUDIO_TEST_MODEL"], "Bambu Lab P1S 0.4 nozzle",
