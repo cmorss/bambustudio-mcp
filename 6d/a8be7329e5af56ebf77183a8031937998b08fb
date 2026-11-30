@@ -1,0 +1,19 @@
+tests/test_live.py
+  s_59668f59cd6e95::t_95d0c545c4a683 56-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6da8be7329e5af56ebf77183a8031937998b08fb",
+  "prompts": {},
+  "sessions": {
+    "s_59668f59cd6e95": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4ba30188-d7bd-4c24-be21-90d48549b7d6",
+        "model": "claude-fable-5-2-high"
+      },
+      "human_author": "Charlie Morss <charlie.morss@gmail.com>"
+    }
+  }
+}
