@@ -1,0 +1,19 @@
+src/bambustudio_mcp/project.py
+  s_17c3d6c9739b27::t_0522072f29a122 424-427
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b94f1852b2c035f4ee838ce3e3065d64e3146329",
+  "prompts": {},
+  "sessions": {
+    "s_17c3d6c9739b27": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1095f969-8cb3-4517-aae7-cd0a05274dfa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Charlie Morss <charlie.morss@gmail.com>"
+    }
+  }
+}
